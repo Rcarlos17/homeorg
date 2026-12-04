@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HomeOrg – Administración del Hogar</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ======================== LOGIN ======================== -->
+<div id="splash"><div>Home<span class="o">Org</span></div><div class="bar"></div></div>
+<div class="screen active" id="login">
+  <div class="login-left">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+      </div>
+      <div class="brand">Home<span>Org</span></div>
+    </div>
+    <h1 class="hero-title">Tu hogar, organizado en un solo lugar.</h1>
+    <p class="brand-sub">Tareas, gastos, compras y recordatorios de toda la familia, sin estrés y siempre a la mano.</p>
+    <div class="feature-grid">
+      <div class="feat-card"><span class="ico" data-ic="tasks"></span><b>Tareas</b><small>Reparte y da seguimiento a los quehaceres.</small></div>
+      <div class="feat-card"><span class="ico" data-ic="wallet"></span><b>Gastos</b><small>Controla ingresos y gastos del mes.</small></div>
+      <div class="feat-card"><span class="ico" data-ic="cart"></span><b>Compras</b><small>Listas inteligentes para el súper.</small></div>
+      <div class="feat-card"><span class="ico" data-ic="calendar"></span><b>Calendario</b><small>Recordatorios que no se te pasan.</small></div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-box">
+      <div class="mobile-brand">Home<span>Org</span></div>
+      <h2 id="loginTitle">Bienvenido de nuevo</h2>
+      <p id="loginSub">Accede a tu hogar digital</p>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'Bienvenido de nuevo','Accede a tu hogar digital',false)">Iniciar sesión</div>
+        <div class="tab" onclick="switchTab(this,'Crear cuenta','Únete a HomeOrg gratis',true)">Registrarse</div>
+      </div>
+      <div id="loginError" class="error-msg"></div>
+      <div id="loginSuccess" class="success-msg"></div>
+      <div id="register-field" style="display:none">
+        <div class="form-group"><label>Nombre completo</label><input type="text" id="regName" placeholder="Ej. Juan García" autocomplete="name"></div>
+      </div>
+      <div class="form-group"><label>Correo electrónico</label><input type="email" id="loginEmail" placeholder="correo@ejemplo.com" autocomplete="email"></div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <div class="input-wrap">
+          <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" oninput="updateStrength(this.value)">
+          <button type="button" class="toggle-pass" id="togglePass" onclick="togglePass()" aria-label="Mostrar contraseña"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <div id="strengthBox" style="display:none"><div class="strength"><i id="strengthBar"></i></div><div class="strength-label" id="strengthLabel"></div></div>
+      </div>
+      <div class="form-group" id="register-confirm" style="display:none"><label>Confirmar contraseña</label><input type="password" id="regPassword2" placeholder="Repite tu contraseña" autocomplete="new-password"></div>
+      <div class="row-between" id="forgotRow"><button type="button" class="link-btn" onclick="forgotPassword()">¿Olvidaste tu contraseña?</button></div>
+      <button class="btn-main" id="loginBtn" onclick="handleLogin()">Entrar al sistema →</button>
+      <p class="legal">Tus datos se guardan de forma privada en tu cuenta.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== RECUPERAR CONTRASEÑA (EmailJS) ======================== -->
+<div id="recoverModal" class="recover-overlay" style="display:none">
+  <div class="recover-card">
+    <h3>Recuperar contraseña</h3>
+    <p id="recoverHint">Escribe tu correo y te enviaremos un código de 6 dígitos.</p>
+    <div id="recoverError" class="error-msg"></div>
+    <div id="recoverSuccess" class="success-msg"></div>
+    <div id="recoverStep1">
+      <div class="form-group"><label>Correo electrónico</label><input type="email" id="recoverEmail" placeholder="correo@ejemplo.com" autocomplete="email"></div>
+      <button type="button" class="btn-main" id="recoverSendBtn" onclick="sendRecoveryCode()">Enviar código →</button>
+    </div>
+    <div id="recoverStep2" style="display:none">
+      <div class="form-group"><label>Código recibido por correo</label><input type="text" id="recoverCode" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"></div>
+      <div class="form-group"><label>Nueva contraseña</label><input type="password" id="recoverPass1" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></div>
+      <div class="form-group"><label>Confirmar nueva contraseña</label><input type="password" id="recoverPass2" placeholder="Repite la contraseña" autocomplete="new-password"></div>
+      <button type="button" class="btn-main" onclick="resetPasswordWithCode()">Cambiar contraseña →</button>
+      <div class="recover-links"><button type="button" class="link-btn" onclick="sendRecoveryCode()">Reenviar código</button></div>
+    </div>
+    <div class="recover-links"><button type="button" class="link-btn" onclick="closeRecover()">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- ======================== DASHBOARD ======================== -->
+<div class="screen" id="dashboard">
+  <div class="sidebar">
+    <div class="sidebar-brand">Home<span>Org</span></div>
+    <div class="nav-item active" onclick="goTo('dashboard')"><span class="nav-icon" data-ic="home"></span> Dashboard</div>
+    <div class="nav-item" onclick="goTo('tareas')"><span class="nav-icon" data-ic="tasks"></span> Tareas</div>
+    <div class="nav-item" onclick="goTo('gastos')"><span class="nav-icon" data-ic="wallet"></span> Gastos</div>
+    <div class="nav-item" onclick="goTo('compras')"><span class="nav-icon" data-ic="cart"></span> Compras</div>
+    <div class="nav-item" onclick="goTo('calendario')"><span class="nav-icon" data-ic="calendar"></span> Calendario</div>
+    <div class="sidebar-footer">
+      <div class="user-chip"><div class="avatar" id="dashAvatar">--</div><div class="user-info"><div class="name" id="dashName">Usuario</div><div class="role">Administrador</div></div></div>
+      <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="page-header">
+      <h1 id="dashGreeting">Buenos días</h1>
+      <p id="dashSubtitle">Cargando…</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon" data-ic="tasks"></div><div class="stat-val" id="statTareasDone">0</div><div class="stat-label">Tareas completadas</div><div class="stat-change up" id="statTareasDoneSub"></div></div>
+      <div class="stat-card"><div class="stat-icon" data-ic="clock"></div><div class="stat-val" id="statTareasPend">0</div><div class="stat-label">Tareas pendientes</div><div class="stat-change down" id="statTareasPendSub"></div></div>
+      <div class="stat-card"><div class="stat-icon" data-ic="trend-down"></div><div class="stat-val" id="statGastos">$0</div><div class="stat-label">Gastos del mes</div><div class="stat-change down"></div></div>
+      <div class="stat-card"><div class="stat-icon" data-ic="award"></div><div class="stat-val" id="statPuntos">0</div><div class="stat-label">Puntos acumulados</div><div class="stat-change up"></div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="card">
+        <div class="card-title">Tareas recientes <span onclick="goTo('tareas')">Ver todas →</span></div>
+        <div id="dashTareasList"><div class="empty-state"><div class="empty-icon" data-ic="tasks"></div><p>No hay tareas aún. ¡Agrega tu primera tarea!</p></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card">
+          <div class="card-title">Gastos recientes <span onclick="goTo('gastos')">Ver →</span></div>
+          <div id="dashGastosList"><div class="empty-state"><div class="empty-icon" data-ic="wallet"></div><p>Sin movimientos aún.</p></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Mis puntos</div>
+          <div class="points-ring"><div class="ring-val" id="dashPuntos">0</div><div class="ring-label">puntos totales</div></div>
+          <div class="badge-grid">
+            <div class="badge-item" id="badge1" title="Primera tarea" data-ic="flag"></div>
+            <div class="badge-item" id="badge2" title="5 tareas completadas" data-ic="star"></div>
+            <div class="badge-item" id="badge3" title="Ahorro registrado" data-ic="dollar"></div>
+            <div class="badge-item" id="badge4" title="10 tareas completadas" data-ic="zap"></div>
+            <div class="badge-item" id="badge5" title="Primera compra" data-ic="cart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== TAREAS ======================== -->
+<div class="screen" id="tareas">
+  <div class="sidebar">
+    <div class="sidebar-brand">Home<span>Org</span></div>
+    <div class="nav-item" onclick="goTo('dashboard')"><span class="nav-icon" data-ic="home"></span> Dashboard</div>
+    <div class="nav-item active" onclick="goTo('tareas')"><span class="nav-icon" data-ic="tasks"></span> Tareas</div>
+    <div class="nav-item" onclick="goTo('gastos')"><span class="nav-icon" data-ic="wallet"></span> Gastos</div>
+    <div class="nav-item" onclick="goTo('compras')"><span class="nav-icon" data-ic="cart"></span> Compras</div>
+    <div class="nav-item" onclick="goTo('calendario')"><span class="nav-icon" data-ic="calendar"></span> Calendario</div>
+    <div class="sidebar-footer">
+      <div class="user-chip"><div class="avatar" id="tareasAvatar">--</div><div class="user-info"><div class="name" id="tareasName">Usuario</div><div class="role">Administrador</div></div></div>
+      <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="page-header"><h1>Gestión de Tareas</h1><p>Organiza y controla las actividades de tu hogar</p></div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterTareas('todas',this)">Todas</button>
+      <button class="filter-btn" onclick="filterTareas('pendientes',this)">Pendientes</button>
+      <button class="filter-btn" onclick="filterTareas('completadas',this)">Completadas</button>
+      <button class="filter-btn" onclick="filterTareas('alta',this)">Alta urgencia</button>
+      <button class="btn-add" onclick="openModal('modalTarea')">+ Nueva tarea</button>
+    </div>
+    <div class="tasks-list" id="tareasListMain"></div>
+  </div>
+</div>
+
+<!-- ======================== GASTOS ======================== -->
+<div class="screen" id="gastos">
+  <div class="sidebar">
+    <div class="sidebar-brand">Home<span>Org</span></div>
+    <div class="nav-item" onclick="goTo('dashboard')"><span class="nav-icon" data-ic="home"></span> Dashboard</div>
+    <div class="nav-item" onclick="goTo('tareas')"><span class="nav-icon" data-ic="tasks"></span> Tareas</div>
+    <div class="nav-item active" onclick="goTo('gastos')"><span class="nav-icon" data-ic="wallet"></span> Gastos</div>
+    <div class="nav-item" onclick="goTo('compras')"><span class="nav-icon" data-ic="cart"></span> Compras</div>
+    <div class="nav-item" onclick="goTo('calendario')"><span class="nav-icon" data-ic="calendar"></span> Calendario</div>
+    <div class="sidebar-footer">
+      <div class="user-chip"><div class="avatar" id="gastosAvatar">--</div><div class="user-info"><div class="name" id="gastosName">Usuario</div><div class="role">Administrador</div></div></div>
+      <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="page-header"><h1>Control de Gastos</h1><p>Registra y analiza las finanzas de tu hogar</p></div>
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card"><div class="stat-icon" data-ic="trend-down"></div><div class="stat-val" id="totalGastos">$0</div><div class="stat-label">Gastos del mes</div></div>
+      <div class="stat-card"><div class="stat-icon" data-ic="trend-up"></div><div class="stat-val" id="totalIngresos">$0</div><div class="stat-label">Ingresos del mes</div></div>
+      <div class="stat-card"><div class="stat-icon" data-ic="credit-card"></div><div class="stat-val" id="balance">$0</div><div class="stat-label">Balance disponible</div></div>
+    </div>
+    <div class="gastos-grid">
+      <div class="card">
+        <div class="card-title">Movimientos recientes <button class="btn-add" style="font-size:12px;padding:6px 14px;margin-left:auto;" onclick="openModal('modalGasto')">+ Agregar</button></div>
+        <div id="gastosListMain"><div class="empty-state"><div class="empty-icon" data-ic="wallet"></div><p>Sin movimientos aún. ¡Registra tu primer gasto o ingreso!</p></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Distribución de gastos</div>
+        <div class="donut-wrap">
+          <div class="donut" id="donutChart" style="background:conic-gradient(#ccc 0% 100%)"></div>
+          <div class="legend" id="gastosLegend"><p style="color:var(--muted);font-size:13px;text-align:center">Sin datos aún</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== COMPRAS ======================== -->
+<div class="screen" id="compras">
+  <div class="sidebar">
+    <div class="sidebar-brand">Home<span>Org</span></div>
+    <div class="nav-item" onclick="goTo('dashboard')"><span class="nav-icon" data-ic="home"></span> Dashboard</div>
+    <div class="nav-item" onclick="goTo('tareas')"><span class="nav-icon" data-ic="tasks"></span> Tareas</div>
+    <div class="nav-item" onclick="goTo('gastos')"><span class="nav-icon" data-ic="wallet"></span> Gastos</div>
+    <div class="nav-item active" onclick="goTo('compras')"><span class="nav-icon" data-ic="cart"></span> Compras</div>
+    <div class="nav-item" onclick="goTo('calendario')"><span class="nav-icon" data-ic="calendar"></span> Calendario</div>
+    <div class="sidebar-footer">
+      <div class="user-chip"><div class="avatar" id="comprasAvatar">--</div><div class="user-info"><div class="name" id="comprasName">Usuario</div><div class="role">Administrador</div></div></div>
+      <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="page-header"><h1>Lista de Compras</h1><p>Organiza tus compras personales y familiares</p></div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterCompras('personal',this)">Personal</button>
+      <button class="filter-btn" onclick="filterCompras('familiar',this)">Familiar</button>
+      <button class="btn-add" onclick="openModal('modalCompra')">+ Agregar producto</button>
+    </div>
+    <div class="compras-grid" id="comprasGrid"></div>
+  </div>
+</div>
+
+<!-- ======================== CALENDARIO ======================== -->
+<div class="screen" id="calendario">
+  <div class="sidebar">
+    <div class="sidebar-brand">Home<span>Org</span></div>
+    <div class="nav-item" onclick="goTo('dashboard')"><span class="nav-icon" data-ic="home"></span> Dashboard</div>
+    <div class="nav-item" onclick="goTo('tareas')"><span class="nav-icon" data-ic="tasks"></span> Tareas</div>
+    <div class="nav-item" onclick="goTo('gastos')"><span class="nav-icon" data-ic="wallet"></span> Gastos</div>
+    <div class="nav-item" onclick="goTo('compras')"><span class="nav-icon" data-ic="cart"></span> Compras</div>
+    <div class="nav-item active" onclick="goTo('calendario')"><span class="nav-icon" data-ic="calendar"></span> Calendario</div>
+    <div class="sidebar-footer">
+      <div class="user-chip"><div class="avatar" id="calAvatar">--</div><div class="user-info"><div class="name" id="calName">Usuario</div><div class="role">Administrador</div></div></div>
+      <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="page-header"><h1>Calendario</h1><p>Visualiza y gestiona tus recordatorios del hogar</p></div>
+    <div class="cal-grid">
+      <div class="card">
+        <div class="cal-header">
+          <div style="font-weight:600;font-size:16px;" id="calMonthLabel">Mayo 2026</div>
+          <div class="cal-nav"><button onclick="changeMonth(-1)">‹</button><button onclick="changeMonth(1)">›</button></div>
+        </div>
+        <div class="cal-days-header"><span>Dom</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span></div>
+        <div class="cal-days" id="calDays"></div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title" style="justify-content:space-between">Recordatorios <button class="btn-add" style="font-size:12px;padding:6px 14px;" onclick="openModal('modalEvento')">+ Agregar</button></div>
+          <div class="event-list" id="calEventList"><p style="color:var(--muted);font-size:13px">Sin recordatorios aún.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== MODALES ======================== -->
+
+<!-- Modal Tarea -->
+<div class="modal-overlay" id="modalTarea">
+  <div class="modal">
+    <h3>Nueva Tarea</h3>
+    <input type="hidden" id="tareaEditId">
+    <div class="form-group"><label>Nombre de la tarea</label><input type="text" id="tareaName" placeholder="Ej. Limpiar cocina"></div>
+    <div class="form-group"><label>Prioridad</label>
+      <select id="tareaPrioridad"><option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option></select>
+    </div>
+    <div class="form-group"><label>Fecha</label><input type="date" id="tareaFecha"></div>
+    <div class="form-group"><label>Repetición</label>
+      <select id="tareaRepeticion"><option value="ninguna">Sin repetición</option><option value="diaria">Diaria</option><option value="semanal">Semanal</option><option value="mensual">Mensual</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modalTarea')">Cancelar</button>
+      <button class="btn-save" onclick="saveTarea()">Guardar tarea</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Gasto -->
+<div class="modal-overlay" id="modalGasto">
+  <div class="modal">
+    <h3>Nuevo Movimiento</h3>
+    <div class="form-group"><label>Tipo</label>
+      <select id="gastoTipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select>
+    </div>
+    <div class="form-group"><label>Descripción</label><input type="text" id="gastoDesc" placeholder="Ej. Supermercado"></div>
+    <div class="form-group"><label>Monto ($)</label><input type="number" id="gastoMonto" placeholder="0.00" min="0" step="0.01"></div>
+    <div class="form-group"><label>Categoría</label>
+      <select id="gastoCategoria">
+        <option value="Alimentos">Alimentos</option>
+        <option value="Renta">Renta</option>
+        <option value="Transporte">Transporte</option>
+        <option value="Servicios">Servicios</option>
+        <option value="Salud">Salud</option>
+        <option value="Entretenimiento">Entretenimiento</option>
+        <option value="Sueldo">Sueldo / Ingreso</option>
+        <option value="Otro">Otro</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Fecha</label><input type="date" id="gastoFecha"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modalGasto')">Cancelar</button>
+      <button class="btn-save" onclick="saveGasto()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Compra -->
+<div class="modal-overlay" id="modalCompra">
+  <div class="modal">
+    <h3>Agregar Producto</h3>
+    <div class="form-group"><label>Producto</label><input type="text" id="compraNombre" placeholder="Ej. Leche"></div>
+    <div class="form-group"><label>Cantidad</label><input type="text" id="compraQty" placeholder="Ej. 2L, x3, 500g"></div>
+    <div class="form-group"><label>Categoría</label>
+      <select id="compraCategoria">
+        <option value="Frutas y Verduras">Frutas y Verduras</option>
+        <option value="Lácteos">Lácteos</option>
+        <option value="Limpieza">Limpieza</option>
+        <option value="Abarrotes">Abarrotes</option>
+        <option value="Carnes">Carnes</option>
+        <option value="Otro">Otro</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Tipo</label>
+      <select id="compraTipo"><option value="personal">Personal</option><option value="familiar">Familiar</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modalCompra')">Cancelar</button>
+      <button class="btn-save" onclick="saveCompra()">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Evento Calendario -->
+<div class="modal-overlay" id="modalEvento">
+  <div class="modal">
+    <h3>Nuevo Recordatorio</h3>
+    <div class="form-group"><label>Título</label><input type="text" id="eventoTitulo" placeholder="Ej. Pagar renta"></div>
+    <div class="form-group"><label>Fecha</label><input type="date" id="eventoFecha"></div>
+    <div class="form-group"><label>Hora (opcional)</label><input type="time" id="eventoHora"></div>
+    <div class="form-group"><label>Tipo</label>
+      <select id="eventoTipo">
+        <option value="normal">Normal</option>
+        <option value="warn">Urgente</option>
+        <option value="info">Informativo</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modalEvento')">Cancelar</button>
+      <button class="btn-save" onclick="saveEvento()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div id="syncBadge">Guardado</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script src="app.js"></script>
+<script src="extras.js"></script>
+</body>
+</html>
